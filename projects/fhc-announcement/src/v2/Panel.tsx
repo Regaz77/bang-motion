@@ -39,8 +39,16 @@ const SHOTS: Shot[] = [
   {from: 16.55, to: 19.5, dx: -470, s: 1.04, inDur: 0},
   // big statements: speaker pushed left
   ...SIDE_STATEMENTS.map((s) => ({from: s.from, to: s.to, dx: -380, s: 1.08})),
-  // later flyers: speaker pushed left of the panel
-  ...FLYERS.slice(1).map((f) => ({from: f.from - 0.1, to: f.to, dx: -470, s: 1.04})),
+  // later flyers: speaker pushed left of the panel; back-to-back flyers share
+  // one camera move so the speaker doesn't swing out and back between panels
+  ...FLYERS.slice(1)
+    .map((f) => ({from: f.from - 0.1, to: f.to, dx: -470, s: 1.04}))
+    .reduce<Shot[]>((acc, s) => {
+      const prev = acc[acc.length - 1];
+      if (prev && s.from - prev.to < 1.0) prev.to = s.to;
+      else acc.push({...s});
+      return acc;
+    }, []),
 ];
 
 const cameraAt = (ts: number) => {
@@ -234,7 +242,7 @@ const FlyerPanel: React.FC<{f: FlyerMoment; t: number; index: number}> = ({f, t,
                 cy={zy}
                 rx={((h.box[2] - h.box[0]) / 2) * pw * 1.1 * zoom}
                 ry={((h.box[3] - h.box[1]) / 2) * H * 1.35 * zoom}
-                color={GOLD}
+                color={h.color ?? GOLD}
               />
             );
           })}
