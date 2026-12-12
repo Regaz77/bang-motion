@@ -4,7 +4,7 @@
 // gold, the panel whips in with a light edge, ellipses orbit a comet,
 // condensed-caps callouts with outline echoes, light-leak flashes on whips.
 import React from 'react';
-import {AbsoluteFill, Audio, Img, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {BIG_WORDS, FLYERS, HEADLINES, SIDE_STATEMENTS, type FlyerMoment, type Headline, type SideStatement} from '../timeline';
 import {
   CUTS,
@@ -22,6 +22,42 @@ import {
   whipAt,
 } from './kit';
 import {HIGHLIGHTS} from './highlights';
+
+// The closing line ("Let's have a wonderful service in the presence of God. Be
+// blessed.") exists only in the reference edit, so its last stretch is played
+// from the reference itself (public/ref-tail.mp4 = reference from 136.2 s):
+// a clean shot of the speaker, then its "Connect with us" outro.
+const TAIL_FILE_START = 136.2; // reference seconds where ref-tail.mp4 begins
+const TAIL_CUT = 136.47; // reference seconds: cut on the blurriest frame of its whip
+const TAIL_CUT_SRC = refToSrc(TAIL_CUT);
+const WHIP_CUTS = [...CUTS.filter((c) => c < 19 || c > 26), TAIL_CUT_SRC];
+
+// closing callouts, given in REFERENCE seconds (words from the reference transcript)
+const r2s = (r: number) => refToSrc(r);
+const CLOSING: Headline[] = [
+  {
+    from: r2s(137.2),
+    to: r2s(139.55),
+    words: [
+      {at: r2s(137.42), text: 'A'},
+      {at: r2s(137.42), text: 'wonderful'},
+      {at: r2s(137.68), text: 'service'},
+      {at: r2s(138.18), text: 'in'},
+      {at: r2s(138.42), text: 'the'},
+      {at: r2s(138.52), text: 'presence', accent: true},
+      {at: r2s(138.78), text: 'of', accent: true},
+      {at: r2s(139.06), text: 'God', accent: true},
+    ],
+  },
+  {
+    from: r2s(139.6),
+    to: r2s(140.6),
+    words: [
+      {at: r2s(139.72), text: 'Be', accent: true},
+      {at: r2s(139.8), text: 'blessed', accent: true},
+    ],
+  },
+];
 
 const GOLD = '#F5D27A';
 const GOLD2 = '#D9A441';
@@ -65,7 +101,7 @@ const cameraAt = (ts: number) => {
     dy += (s.dy ?? 0) * e;
     ds += (s.s - 1 + 0.03 * ramp(ts, s.from, s.to, (x) => x)) * e;
   }
-  const w = whipAt(ts, CUTS.filter((c) => c < 19 || c > 26));
+  const w = whipAt(ts, WHIP_CUTS);
   return {dx: dx + w.dx, dy, scale: 1 + ds + (w.scale - 1), blurX: w.blurX};
 };
 
@@ -433,7 +469,7 @@ const Broll: React.FC<{t: number}> = ({t}) => {
 /** warm light leak that flashes on each whip */
 const Leak: React.FC<{ts: number}> = ({ts}) => {
   let a = 0;
-  CUTS.forEach((c) => {
+  WHIP_CUTS.forEach((c) => {
     const d = Math.abs(ts - c);
     if (d < 0.25) a = Math.max(a, (1 - d / 0.25) ** 2);
   });
@@ -472,8 +508,11 @@ export const Panel: React.FC = () => {
           blurX: (cam.blurX ?? 0) + introWhip * 60,
         }}
       />
+      <Sequence from={Math.round(TAIL_CUT * fps)}>
+        <OffthreadVideo src={staticFile('ref-tail.mp4')} startFrom={Math.round((TAIL_CUT - TAIL_FILE_START) * fps)} muted />
+      </Sequence>
       <Broll t={ts} />
-      {HEADLINES.map((h, i) => (
+      {[...HEADLINES, ...CLOSING].map((h, i) => (
         <Callout key={i} h={h} t={ts} />
       ))}
       {SIDE_STATEMENTS.map((s, i) => (
