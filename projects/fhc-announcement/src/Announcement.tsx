@@ -88,7 +88,7 @@ const SHOTS: Shot[] = [
   })),
 ];
 
-const camera = (t: number) => {
+export const camera = (t: number) => {
   let dx = 0;
   let ds = 0;
   for (const s of SHOTS) {
@@ -143,7 +143,7 @@ const Footage: React.FC<{t: number}> = ({t}) => {
 // ---------------------------------------------------------------------------
 const FLYER_H = 700;
 
-const FlyerCard: React.FC<{f: FlyerMoment; t: number}> = ({f, t}) => {
+export const FlyerCard: React.FC<{f: FlyerMoment; t: number}> = ({f, t}) => {
   if (t < f.from - 0.2 || t > f.to + 0.1) return null;
   const width = FLYER_H * f.aspect;
   const left = f.side === 'left' ? 130 : W - 130 - width;
@@ -337,7 +337,7 @@ const Words: React.FC<{words: Word[]; t: number; out: number; size: number; weig
   </>
 );
 
-const LowerThird: React.FC<{h: Headline; t: number}> = ({h, t}) => {
+export const LowerThird: React.FC<{h: Headline; t: number}> = ({h, t}) => {
   if (t < h.from - 0.1 || t > h.to + 0.1) return null;
   const bg = envelope(t, h.from - 0.2, h.to, 0.6, 0.5);
   const out = interpolate(t, [h.to - 0.4, h.to], [0, 1], {...clamp, easing: easeIn});
@@ -370,7 +370,7 @@ const LowerThird: React.FC<{h: Headline; t: number}> = ({h, t}) => {
   );
 };
 
-const SideBlock: React.FC<{s: SideStatement; t: number}> = ({s, t}) => {
+export const SideBlock: React.FC<{s: SideStatement; t: number}> = ({s, t}) => {
   if (t < s.from - 0.1 || t > s.to + 0.1) return null;
   const stage = envelope(t, s.from, s.to, 0.9, 0.6);
   const out = interpolate(t, [s.to - 0.45, s.to], [0, 1], {...clamp, easing: easeIn});
@@ -473,7 +473,7 @@ const BigWordBeat: React.FC<{b: BigWord; t: number; index: number}> = ({b, t, in
   );
 };
 
-const BrollWords: React.FC<{t: number}> = ({t}) => {
+export const BrollWords: React.FC<{t: number}> = ({t}) => {
   const first = BIG_WORDS[0];
   const last = BIG_WORDS[BIG_WORDS.length - 1];
   if (t < first.from - 0.4 || t > last.to + 0.4) return null;
