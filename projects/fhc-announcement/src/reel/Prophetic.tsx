@@ -46,37 +46,41 @@ const SCRIPT = 'Caveat, cursive';
 // `cut` = fast punch (0.28 s easeOut); otherwise a slow ease between keys.
 // ---------------------------------------------------------------------------
 type Key = {t: number; z: number; x: number; y: number; cut?: boolean};
-const WOMAN = {x: 820, y: 860};
+// Who speaks (from voice pitch): man 0-8.2, woman 8.4-28.9, man 28.9-40.5,
+// woman 40.9-48.9, both/unclear 49.1-51.8, man 52.3-57.5, woman 57.6-60.
+const MAN = {x: 300, y: 790};
+const WOMAN = {x: 830, y: 860};
 const BOTH = {x: 560, y: 900};
 const KEYS: Key[] = [
   {t: 0, z: 1.0, x: 540, y: 960},
-  {t: 4.0, z: 1.07, ...BOTH},
-  {t: 5.6, z: 1.12, x: 700, y: 880, cut: true},
-  {t: 8.2, z: 1.16, x: 720, y: 880},
-  {t: 8.42, z: 1.04, ...BOTH, cut: true},
-  {t: 9.5, z: 1.2, ...WOMAN, cut: true},
-  {t: 11.62, z: 1.34, x: 840, y: 840, cut: true},
-  {t: 13.2, z: 1.24, ...WOMAN},
-  {t: 15.6, z: 1.02, ...BOTH, cut: true},
-  {t: 16.78, z: 1.3, x: 830, y: 850, cut: true},
-  {t: 19.5, z: 1.22, ...WOMAN},
-  {t: 21.7, z: 1.04, ...BOTH, cut: true},
-  {t: 25.1, z: 1.22, ...WOMAN, cut: true},
-  {t: 27.9, z: 1.3, x: 840, y: 850, cut: true},
-  {t: 28.9, z: 1.0, x: 540, y: 960, cut: true},
-  {t: 32.7, z: 1.1, ...BOTH},
-  {t: 32.98, z: 1.24, ...WOMAN, cut: true},
-  {t: 33.9, z: 1.12, x: 640, y: 900, cut: true},
-  {t: 37.7, z: 1.2, x: 680, y: 890},
-  {t: 40.8, z: 1.03, ...BOTH, cut: true},
-  {t: 44.6, z: 1.08, ...BOTH},
-  {t: 45.18, z: 1.22, x: 780, y: 870, cut: true},
-  {t: 47.0, z: 1.08, x: 520, y: 900, cut: true},
-  {t: 52.0, z: 1.14, ...BOTH},
-  {t: 52.56, z: 1.26, ...WOMAN, cut: true},
-  {t: 54.78, z: 1.38, x: 840, y: 845, cut: true},
-  {t: 57.5, z: 1.0, x: 540, y: 960, cut: true},
-  {t: 60.2, z: 1.05, ...BOTH},
+  {t: 1.6, z: 1.14, ...MAN},
+  {t: 5.6, z: 1.26, ...MAN, cut: true},
+  {t: 8.2, z: 1.3, ...MAN},
+  {t: 8.42, z: 1.14, ...WOMAN, cut: true},
+  {t: 9.95, z: 1.24, ...WOMAN, cut: true},
+  {t: 11.62, z: 1.36, x: 840, y: 840, cut: true},
+  {t: 13.2, z: 1.26, ...WOMAN},
+  {t: 15.6, z: 1.12, ...WOMAN, cut: true},
+  {t: 16.78, z: 1.32, x: 835, y: 850, cut: true},
+  {t: 19.5, z: 1.24, ...WOMAN},
+  {t: 21.7, z: 1.12, ...WOMAN, cut: true},
+  {t: 25.1, z: 1.24, ...WOMAN, cut: true},
+  {t: 27.9, z: 1.32, x: 840, y: 850, cut: true},
+  {t: 28.9, z: 1.14, ...MAN, cut: true},
+  {t: 32.7, z: 1.2, ...MAN},
+  {t: 32.98, z: 1.32, ...MAN, cut: true},
+  {t: 33.9, z: 1.18, ...MAN, cut: true},
+  {t: 40.5, z: 1.24, ...MAN},
+  {t: 40.8, z: 1.14, ...WOMAN, cut: true},
+  {t: 44.6, z: 1.18, ...WOMAN},
+  {t: 45.18, z: 1.28, ...WOMAN, cut: true},
+  {t: 48.9, z: 1.2, ...WOMAN},
+  {t: 49.05, z: 1.0, x: 540, y: 960, cut: true},
+  {t: 52.0, z: 1.06, ...BOTH},
+  {t: 52.25, z: 1.2, ...MAN, cut: true},
+  {t: 54.78, z: 1.34, x: 310, y: 780, cut: true},
+  {t: 57.5, z: 1.16, ...WOMAN, cut: true},
+  {t: 60.2, z: 1.22, ...WOMAN},
 ];
 
 /** look of the segment that starts at KEYS[i], before any cut blend */
@@ -114,7 +118,7 @@ const camera = (t: number) => {
 };
 
 // impact shake (dates, years)
-const SHAKES = [11.74, 16.88, 52.66, 54.88, FLYER_AT];
+const SHAKES = [11.74, 16.88, 54.88, FLYER_AT];
 const shake = (t: number) => {
   let dx = 0;
   let dy = 0;
@@ -704,39 +708,15 @@ const Grade: React.FC<{t: number}> = ({t}) => {
 // before the transient, so the hit lands on the word.
 // ---------------------------------------------------------------------------
 type Sfx = {at: number; file: string; vol: number; pre?: number};
+// kept sparse: only the headline moments get a sound
 const SFX: Sfx[] = [
-  {at: 0.2, file: 'whoosh-hi', vol: 0.25, pre: 0.3},
-  {at: 5.74, file: 'pop', vol: 0.55, pre: 0.03},
-  {at: 6.46, file: 'pop2', vol: 0.45, pre: 0.06},
-  {at: 7.5, file: 'pop', vol: 0.55, pre: 0.03},
-  {at: 9.5, file: 'whoosh', vol: 0.32, pre: 0.36},
-  {at: 9.95, file: 'shimmer', vol: 0.9, pre: 0.2},
-  {at: 11.74, file: 'impact', vol: 0.42, pre: 0.1},
-  {at: 13.32, file: 'pop', vol: 0.6, pre: 0.03},
-  {at: 14.36, file: 'pop2', vol: 0.5, pre: 0.06},
-  {at: 15.6, file: 'whoosh-hi', vol: 0.22, pre: 0.3},
-  {at: 16.88, file: 'impact', vol: 0.42, pre: 0.1},
-  {at: 19.62, file: 'pop', vol: 0.6, pre: 0.03},
-  {at: 20.76, file: 'pop2', vol: 0.5, pre: 0.06},
-  {at: 25.15, file: 'whoosh', vol: 0.32, pre: 0.36},
-  {at: 28.0, file: 'ding', vol: 0.3},
-  {at: 28.9, file: 'whoosh-hi', vol: 0.2, pre: 0.3},
-  {at: 33.06, file: 'shimmer', vol: 0.75, pre: 0.2},
-  {at: 34.68, file: 'pop', vol: 0.55, pre: 0.03},
-  {at: 35.42, file: 'pop2', vol: 0.45, pre: 0.06},
-  {at: 36.36, file: 'pop', vol: 0.55, pre: 0.03},
-  {at: 37.04, file: 'pop2', vol: 0.45, pre: 0.06},
-  {at: 40.9, file: 'whoosh', vol: 0.3, pre: 0.36},
-  {at: 41.0, file: 'ding', vol: 0.28},
-  {at: 43.3, file: 'pop', vol: 0.55, pre: 0.03},
-  {at: 45.28, file: 'ding', vol: 0.34},
-  {at: 52.66, file: 'impact', vol: 0.38, pre: 0.1},
-  {at: 54.88, file: 'whoosh', vol: 0.3, pre: 0.36},
-  {at: 54.9, file: 'impact', vol: 0.32, pre: 0.1},
-  {at: 56.76, file: 'shimmer', vol: 0.7, pre: 0.2},
-  {at: FLYER_AT - 2.27, file: 'riser', vol: 0.45},
-  {at: FLYER_AT, file: 'impact', vol: 0.4, pre: 0.1},
-  {at: FLYER_AT + 0.05, file: 'shimmer', vol: 0.6, pre: 0.2},
+  {at: 9.95, file: 'shimmer', vol: 0.7, pre: 0.2},
+  {at: 11.74, file: 'impact', vol: 0.36, pre: 0.1},
+  {at: 16.88, file: 'impact', vol: 0.36, pre: 0.1},
+  {at: 45.28, file: 'ding', vol: 0.3},
+  {at: 54.88, file: 'impact', vol: 0.3, pre: 0.1},
+  {at: FLYER_AT - 2.27, file: 'riser', vol: 0.4},
+  {at: FLYER_AT, file: 'impact', vol: 0.36, pre: 0.1},
 ];
 
 const SfxTrack: React.FC = () => (
