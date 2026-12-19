@@ -28,7 +28,7 @@ import {HIGHLIGHTS} from './highlights';
 // from the reference itself (public/ref-tail.mp4 = reference from 136.2 s):
 // a clean shot of the speaker, then its "Connect with us" outro.
 const TAIL_FILE_START = 136.2; // reference seconds where ref-tail.mp4 begins
-const TAIL_CUT = 136.47; // reference seconds: cut on the blurriest frame of its whip
+export const TAIL_CUT = 136.47; // reference seconds: cut on the blurriest frame of its whip
 const TAIL_CUT_SRC = refToSrc(TAIL_CUT);
 const WHIP_CUTS = [...CUTS.filter((c) => c < 19 || c > 26), TAIL_CUT_SRC];
 
@@ -108,13 +108,13 @@ const cameraAt = (ts: number) => {
 // ---------------------------------------------------------------------------
 // Title intro — outline letters whip in, gold fills through them
 // ---------------------------------------------------------------------------
-const Intro: React.FC<{t: number}> = ({t}) => {
+const Intro: React.FC<{t: number; dateLine: string}> = ({t, dateLine}) => {
   if (t > INTRO_END + 0.5) return null;
   const out = ramp(t, INTRO_END - 0.45, INTRO_END + 0.35, easeIn);
   const letters = 'SUNDAY'.split('');
   const fill = ramp(t, 1.5, 2.6, easeInOut);
   const bar = ramp(t, 1.0, 1.7, easeOut);
-  const line2 = 'FAITH HARVEST CHURCH  ·  13 DECEMBER 2026';
+  const line2 = `FAITH HARVEST CHURCH  ·  ${dateLine}`;
   const typed = Math.floor(ramp(t, 2.0, 3.6, (x) => x) * line2.length);
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
@@ -230,7 +230,7 @@ const Intro: React.FC<{t: number}> = ({t}) => {
 // ---------------------------------------------------------------------------
 // Flyer panel — full height, flush right, whips in with a light edge
 // ---------------------------------------------------------------------------
-const FlyerPanel: React.FC<{f: FlyerMoment; t: number; index: number}> = ({f, t, index}) => {
+export const FlyerPanel: React.FC<{f: FlyerMoment; t: number; index: number}> = ({f, t, index}) => {
   if (t < f.from - 0.05 || t > f.to + 0.3) return null;
   const pw = H * f.aspect;
   const inP = ramp(t, f.from, f.from + 0.42, easeOut);
@@ -304,7 +304,7 @@ const FlyerPanel: React.FC<{f: FlyerMoment; t: number; index: number}> = ({f, t,
 // ---------------------------------------------------------------------------
 // Callouts — condensed caps, outline echoes, gold bar
 // ---------------------------------------------------------------------------
-const Callout: React.FC<{h: Headline; t: number}> = ({h, t}) => {
+export const Callout: React.FC<{h: Headline; t: number}> = ({h, t}) => {
   if (t < h.from - 0.1 || t > h.to + 0.1) return null;
   const out = ramp(t, h.to - 0.35, h.to, easeIn);
   const bg = envelope(t, h.from - 0.2, h.to, 0.5, 0.4);
@@ -359,7 +359,7 @@ const Callout: React.FC<{h: Headline; t: number}> = ({h, t}) => {
   );
 };
 
-const Statement: React.FC<{s: SideStatement; t: number}> = ({s, t}) => {
+export const Statement: React.FC<{s: SideStatement; t: number}> = ({s, t}) => {
   if (t < s.from - 0.1 || t > s.to + 0.1) return null;
   const out = ramp(t, s.to - 0.35, s.to, easeIn);
   const stage = envelope(t, s.from, s.to, 0.8, 0.5);
@@ -490,7 +490,20 @@ const Leak: React.FC<{ts: number}> = ({ts}) => {
   );
 };
 
-export const Panel: React.FC = () => {
+// "20 Dec" edit (Dec20.tsx): new presenter for the intro, Harvest Prayer Home
+// and outro, refreshed Prophetic Night flyer. The old intro/closing overlays
+// are dropped and the soundtrack comes from the parent composition.
+export type PanelProps = {
+  variant?: '13dec' | '20dec';
+  /** drawn above the footage + overlays, below the title intro */
+  introLayer?: React.ReactNode;
+};
+const FLYER_SWAP_20: Record<string, string> = {'flyers/prophetic-prayer-night.jpg': 'flyers/prophetic-prayer-night-v2.jpg'};
+
+export const Panel: React.FC<PanelProps> = ({variant = '13dec', introLayer}) => {
+  const dec20 = variant === '20dec';
+  const flyers = dec20 ? FLYERS.map((f) => ({...f, src: FLYER_SWAP_20[f.src] ?? f.src})) : FLYERS;
+  const headlines = dec20 ? HEADLINES.filter((h) => h.from > 6.4) : [...HEADLINES, ...CLOSING];
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
@@ -508,22 +521,25 @@ export const Panel: React.FC = () => {
           blurX: (cam.blurX ?? 0) + introWhip * 60,
         }}
       />
-      <Sequence from={Math.round(TAIL_CUT * fps)}>
-        <OffthreadVideo src={staticFile('ref-tail.mp4')} startFrom={Math.round((TAIL_CUT - TAIL_FILE_START) * fps)} muted />
-      </Sequence>
+      {dec20 ? null : (
+        <Sequence from={Math.round(TAIL_CUT * fps)}>
+          <OffthreadVideo src={staticFile('ref-tail.mp4')} startFrom={Math.round((TAIL_CUT - TAIL_FILE_START) * fps)} muted />
+        </Sequence>
+      )}
       <Broll t={ts} />
-      {[...HEADLINES, ...CLOSING].map((h, i) => (
+      {headlines.map((h, i) => (
         <Callout key={i} h={h} t={ts} />
       ))}
       {SIDE_STATEMENTS.map((s, i) => (
         <Statement key={i} s={s} t={ts} />
       ))}
-      {FLYERS.map((f, i) => (
+      {flyers.map((f, i) => (
         <FlyerPanel key={i} f={f} t={ts} index={i} />
       ))}
       <Leak ts={ts} />
-      <Intro t={t} />
-      <Audio src={staticFile('ref-audio.m4a')} />
+      {introLayer}
+      <Intro t={t} dateLine={dec20 ? '20 DECEMBER 2026' : '13 DECEMBER 2026'} />
+      {dec20 ? null : <Audio src={staticFile('ref-audio.m4a')} />}
     </AbsoluteFill>
   );
 };

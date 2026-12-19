@@ -73,7 +73,12 @@ for (const [family, url, style] of fonts) {
 // ---------------------------------------------------------------------------
 export type Cam = {dx: number; dy?: number; scale: number; blurX?: number};
 
-export const Footage: React.FC<{cam: Cam; backdrop?: 'blur' | 'none'}> = ({cam, backdrop = 'blur'}) => {
+export const Footage: React.FC<{cam: Cam; backdrop?: 'blur' | 'none'; src?: string; startFrom?: number}> = ({
+  cam,
+  backdrop = 'blur',
+  src = 'footage-ref.mp4',
+  startFrom = 0,
+}) => {
   const {dx, dy = 0, scale, blurX = 0} = cam;
   // exposed edge = how far the scaled frame no longer covers the screen
   const exposedL = dx - ((scale - 1) * W) / 2;
@@ -91,7 +96,7 @@ export const Footage: React.FC<{cam: Cam; backdrop?: 'blur' | 'none'}> = ({cam, 
       </svg>
       {needsBackdrop && (
         <AbsoluteFill style={{transform: 'scale(1.25)', filter: 'blur(34px) brightness(0.45) saturate(1.2)'}}>
-          <OffthreadVideo src={staticFile('footage-ref.mp4')} muted />
+          <OffthreadVideo src={staticFile(src)} startFrom={startFrom} muted />
         </AbsoluteFill>
       )}
       <AbsoluteFill
@@ -102,7 +107,7 @@ export const Footage: React.FC<{cam: Cam; backdrop?: 'blur' | 'none'}> = ({cam, 
           filter: blurX > 0.5 ? 'url(#whip)' : undefined,
         }}
       >
-        <OffthreadVideo src={staticFile('footage-ref.mp4')} muted />
+        <OffthreadVideo src={staticFile(src)} startFrom={startFrom} muted />
       </AbsoluteFill>
     </AbsoluteFill>
   );

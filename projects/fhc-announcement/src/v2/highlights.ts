@@ -29,6 +29,13 @@ export const HIGHLIGHTS: Record<string, Highlight[]> = {
     {box: [0.37, 0.5, 0.64, 0.71], at: 101.2, to: 103.0},
     {box: [0.33, 0.722, 0.67, 0.758], at: 103.1, to: 109.2},
   ],
+  // 20 Dec edit: refreshed flyer, new layout (date block top right)
+  'flyers/prophetic-prayer-night-v2.jpg': [
+    {box: [0.68, 0.17, 0.92, 0.345], at: 101.2, to: 103.0},
+    {box: [0.655, 0.345, 0.935, 0.385], at: 103.1, to: 109.2},
+  ],
+  // 20 Dec edit, CLIP seconds (Dec20.tsx): "Harvest Prayer and Healing Home"
+  'flyers/harvest-home.jpg': [{box: [0.18, 0.25, 0.82, 0.46], at: 8.8, to: 11.3}],
   // "as we step into 2027 ... prayer and fasting from 10 a.m. to 1 p.m."
   'flyers/prayer-fasting.jpg': [
     // light flyer: the logo's orange reads where gold would vanish
