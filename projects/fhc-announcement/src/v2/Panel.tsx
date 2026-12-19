@@ -108,9 +108,10 @@ const cameraAt = (ts: number) => {
 // ---------------------------------------------------------------------------
 // Title intro — outline letters whip in, gold fills through them
 // ---------------------------------------------------------------------------
-const Intro: React.FC<{t: number; dateLine: string}> = ({t, dateLine}) => {
-  if (t > INTRO_END + 0.5) return null;
-  const out = ramp(t, INTRO_END - 0.45, INTRO_END + 0.35, easeIn);
+export const Intro: React.FC<{t: number; dateLine: string; end?: number}> = ({t, dateLine, end = INTRO_END}) => {
+  const INTRO_END_ = end;
+  if (t > INTRO_END_ + 0.5) return null;
+  const out = ramp(t, INTRO_END_ - 0.45, INTRO_END_ + 0.35, easeIn);
   const letters = 'SUNDAY'.split('');
   const fill = ramp(t, 1.5, 2.6, easeInOut);
   const bar = ramp(t, 1.0, 1.7, easeOut);
@@ -121,7 +122,7 @@ const Intro: React.FC<{t: number; dateLine: string}> = ({t, dateLine}) => {
       {/* teal bokeh ground (the reference's color, deepened) */}
       <AbsoluteFill
         style={{
-          opacity: 1 - ramp(t, INTRO_END - 0.2, INTRO_END + 0.3),
+          opacity: 1 - ramp(t, INTRO_END_ - 0.2, INTRO_END_ + 0.3),
           background: `radial-gradient(70% 80% at 30% 30%, #1d6a7c 0%, ${TEAL} 55%, #071c26 100%)`,
         }}
       >
@@ -494,15 +495,16 @@ const Leak: React.FC<{ts: number}> = ({ts}) => {
 // and outro, refreshed Prophetic Night flyer. The old intro/closing overlays
 // are dropped and the soundtrack comes from the parent composition.
 export type PanelProps = {
-  variant?: '13dec' | '20dec';
+  variant?: '13dec' | '20dec' | 'ann20';
   /** drawn above the footage + overlays, below the title intro */
   introLayer?: React.ReactNode;
 };
 const FLYER_SWAP_20: Record<string, string> = {'flyers/prophetic-prayer-night.jpg': 'flyers/prophetic-prayer-night-v2.jpg'};
 
 export const Panel: React.FC<PanelProps> = ({variant = '13dec', introLayer}) => {
-  const dec20 = variant === '20dec';
-  const flyers = dec20 ? FLYERS.map((f) => ({...f, src: FLYER_SWAP_20[f.src] ?? f.src})) : FLYERS;
+  // ann20: the editor's 20 Dec cut — overlays only (intro/audio come from Ann20.tsx), original flyers
+  const dec20 = variant !== '13dec';
+  const flyers = variant === '20dec' ? FLYERS.map((f) => ({...f, src: FLYER_SWAP_20[f.src] ?? f.src})) : FLYERS;
   const headlines = dec20 ? HEADLINES.filter((h) => h.from > 6.4) : [...HEADLINES, ...CLOSING];
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -538,7 +540,7 @@ export const Panel: React.FC<PanelProps> = ({variant = '13dec', introLayer}) => 
       ))}
       <Leak ts={ts} />
       {introLayer}
-      <Intro t={t} dateLine={dec20 ? '20 DECEMBER 2026' : '13 DECEMBER 2026'} />
+      {variant === 'ann20' ? null : <Intro t={t} dateLine={dec20 ? '20 DECEMBER 2026' : '13 DECEMBER 2026'} />}
       {dec20 ? null : <Audio src={staticFile('ref-audio.m4a')} />}
     </AbsoluteFill>
   );

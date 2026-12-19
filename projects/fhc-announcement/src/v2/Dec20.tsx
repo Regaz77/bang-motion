@@ -25,10 +25,10 @@ const F_TAIL0 = 4.471; // ref-tail.mp4: the end card starts here
 const F_LEN = 10.01 - F_TAIL0;
 export const DEC20_FRAMES = Math.round((F_START + F_LEN) * FPS);
 
-const CLIP = 'dec20-clip.mp4';
+export const CLIP = 'dec20-clip.mp4';
 
 // whip: the outgoing shot races out / the incoming one settles in (as kit.whipAt)
-const whip = (d: number, dir = 1, half = 0.2, amp = 280) => {
+export const whip = (d: number, dir = 1, half = 0.2, amp = 280) => {
   if (Math.abs(d) >= half) return {dx: 0, blurX: 0, s: 0};
   const e = (1 - Math.abs(d) / half) ** 2;
   return {dx: dir * (d < 0 ? 1 : -1) * amp * e, blurX: 70 * e, s: 0.08 * e};
@@ -37,7 +37,7 @@ const whip = (d: number, dir = 1, half = 0.2, amp = 280) => {
 // ---------------------------------------------------------------------------
 // New intro (clip seconds)
 // ---------------------------------------------------------------------------
-const INTRO_CALLOUTS: Headline[] = [
+export const INTRO_CALLOUTS: Headline[] = [
   {
     from: 0.9,
     to: 3.2,
@@ -90,7 +90,7 @@ const IntroClip: React.FC = () => {
 // ---------------------------------------------------------------------------
 // Harvest Prayer & Healing Home + outro (clip seconds)
 // ---------------------------------------------------------------------------
-const HARVEST: FlyerMoment = {
+export const HARVEST: FlyerMoment = {
   from: 7.95,
   to: 11.35,
   src: 'flyers/harvest-home.jpg',
@@ -100,7 +100,7 @@ const HARVEST: FlyerMoment = {
   chips: [],
 };
 
-const STATEMENTS: SideStatement[] = [
+export const STATEMENTS: SideStatement[] = [
   {
     from: 11.4,
     to: 13.5,
@@ -141,7 +141,7 @@ const STATEMENTS: SideStatement[] = [
   },
 ];
 
-const OUTRO_CALLOUTS: Headline[] = [
+export const OUTRO_CALLOUTS: Headline[] = [
   {
     from: 18.45,
     to: 20.5,
@@ -172,7 +172,7 @@ const SHOTS: Shot[] = [
   {from: GAP_B, to: 21.4, dx: 0, s: 1.16, dy: 70, inDur: 0, outDur: 0},
 ];
 
-const camAt = (u: number) => {
+export const camAt = (u: number) => {
   let dx = 0;
   let dy = 0;
   let ds = 0;
